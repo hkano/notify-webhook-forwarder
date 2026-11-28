@@ -1,0 +1,28 @@
+package io.github.hkano.notifyforwarder
+
+object Config {
+    // Target HTTPS webhook endpoint URL
+    const val WEBHOOK_URL = "https://example.com/webhook"
+
+    // Shared secret token sent in the JSON payload
+    const val WEBHOOK_TOKEN = "YOUR_SECRET_TOKEN"
+
+    // Package names to monitor (e.g., "com.google.android.gm").
+    // Leave empty to monitor all apps.
+    val ALLOWED_PACKAGES: Set<String> = setOf(
+        "com.google.android.gm"
+    )
+
+    // Forward notifications containing any of these keywords (case-insensitive).
+    // Leave empty to skip keyword matching.
+    val INCLUDE_KEYWORDS: List<String> = listOf(
+        "error",
+        "urgent"
+    )
+
+    // Ignore notifications containing any of these keywords (case-insensitive).
+    val EXCLUDE_KEYWORDS: List<String> = listOf(
+        "promotion",
+        "sale"
+    )
+}

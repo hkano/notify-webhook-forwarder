@@ -1,0 +1,4 @@
+.gradle/
+local.properties
+**/build/
+app/src/main/java/io/github/hkano/notifyforwarder/Config.kt
