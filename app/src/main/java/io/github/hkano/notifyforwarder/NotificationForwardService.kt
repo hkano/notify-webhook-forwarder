@@ -2,6 +2,7 @@ package io.github.hkano.notifyforwarder
 
 import android.app.Notification
 import android.content.pm.PackageManager
+import android.os.SystemClock
 import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import android.util.Log
@@ -14,11 +15,20 @@ class NotificationForwardService : NotificationListenerService() {
 
     private val ioExecutor = Executors.newSingleThreadExecutor()
 
+    // Track the most recent forwarded notification to suppress duplicates within DEDUP_WINDOW_MS
+    private var lastSignature: String? = null
+    private var lastForwardedAtMs: Long = 0L
+
     override fun onNotificationPosted(sbn: StatusBarNotification?) {
         val notificationItem = sbn ?: return
 
         // Skip ongoing or persistent notifications (e.g., media playback, active downloads)
         if (notificationItem.isOngoing || (notificationItem.notification.flags and Notification.FLAG_ONGOING_EVENT) != 0) {
+            return
+        }
+
+        // Skip group summary notifications to avoid duplicate entries
+        if ((notificationItem.notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0) {
             return
         }
 
@@ -49,6 +59,15 @@ class NotificationForwardService : NotificationListenerService() {
                 return
             }
         }
+
+        // Skip duplicate notifications arriving within DEDUP_WINDOW_MS
+        val nowMs = SystemClock.elapsedRealtime()
+        val signature = "$packageName|$title|$text"
+        if (signature == lastSignature && (nowMs - lastForwardedAtMs) < DEDUP_WINDOW_MS) {
+            return
+        }
+        lastSignature = signature
+        lastForwardedAtMs = nowMs
 
         val appLabel = resolveAppLabel(packageName)
         val jsonPayload = buildJsonPayload(
@@ -153,5 +172,6 @@ class NotificationForwardService : NotificationListenerService() {
 
     companion object {
         private const val TAG = "NotifyForwardService"
+        private const val DEDUP_WINDOW_MS = 5_000L
     }
 }
