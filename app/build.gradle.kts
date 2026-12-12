@@ -6,6 +6,7 @@ plugins {
 android {
     namespace = "io.github.hkano.notifyforwarder"
     compileSdk = 35
+    base.archivesName.set("notify-webhook-forwarder")
 
     defaultConfig {
         applicationId = "io.github.hkano.notifyforwarder"
