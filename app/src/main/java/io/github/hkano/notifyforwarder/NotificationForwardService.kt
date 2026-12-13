@@ -138,6 +138,10 @@ class NotificationForwardService : NotificationListenerService() {
         var connection: HttpURLConnection? = null
         try {
             val url = URL(targetUrl)
+            if (!url.protocol.equals("https", ignoreCase = true)) {
+                Log.w(TAG, "Refusing non-HTTPS WEBHOOK_URL.")
+                return
+            }
             connection = (url.openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 connectTimeout = 10_000
